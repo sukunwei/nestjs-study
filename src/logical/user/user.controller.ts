@@ -1,7 +1,10 @@
-import { BadRequestException, Body, Controller, UseGuards, Get, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Post, UseGuards, UsePipes } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+
 import { AuthService } from '../auth/auth.service.js';
-import { type RegisterRequest, UserService } from './user.service.js';
+import { ValidationPipe } from '../../pipe/validation.pipe.js';
+import { FindOneUserDTO, LoginDTO, RegisterInfoDTO } from './user.dto.js';
+import { UserService } from './user.service.js';
 
 @Controller('user')
 export class UserController {
@@ -12,24 +15,22 @@ export class UserController {
     return this.usersService.findAll();
   }
 
+  @UsePipes(ValidationPipe)
   @Post('find-one')
-  findOne(@Body() body: { accountName?: string }) {
-    const accountName = body?.accountName;
-    if (typeof accountName !== 'string' || accountName.trim() === '') {
-      throw new BadRequestException('accountName is required');
-    }
-    return this.usersService.findOne(accountName.trim());
+  findOne(@Body() body: FindOneUserDTO) {
+    return this.usersService.findOne(body.accountName.trim());
   }
 
   // JWT验证 - Step 1: 用户请求登录
+  @UsePipes(ValidationPipe)
   @Post('login')
-  async login(@Body() body: { username?: string; accountName?: string; password?: string }) {
-    const username = body?.username ?? body?.accountName;
-    const password = body?.password;
-    if (typeof username !== 'string' || username.trim() === '' || typeof password !== 'string' || password === '') {
+  async login(@Body() body: LoginDTO) {
+    // The DTO cannot say "one of these two": that is a rule of the route.
+    const username = body.username ?? body.accountName;
+    if (!username || username.trim() === '') {
       throw new BadRequestException('username and password are required');
     }
-    const authResult = await this.authService.validateUser(username.trim(), password);
+    const authResult = await this.authService.validateUser(username.trim(), body.password);
     switch (authResult.code) {
       case 1:
         return this.authService.certificate(authResult.user!);
@@ -47,8 +48,9 @@ export class UserController {
   }
 
   @UseGuards(AuthGuard('jwt')) // 使用 'JWT' 进行验证
+  @UsePipes(ValidationPipe) // 使用管道验证
   @Post('register')
-  async register(@Body() body: RegisterRequest) {
+  async register(@Body() body: RegisterInfoDTO) {
     return await this.usersService.register(body);
   }
 }
