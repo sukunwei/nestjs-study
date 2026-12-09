@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Request, UseGuards, UsePipes } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { RbacGuard } from '../../guard/rbac.guard.js';
 import { ValidationPipe } from '../../pipe/validation.pipe.js';
@@ -12,11 +13,13 @@ import {
 } from './commodity.dto.js';
 import { CommodityService } from './commodity.service.js';
 
+@ApiTags('commodity') // 添加 接口标签 装饰器
 @Controller('commodity')
 export class CommodityController {
   constructor(private readonly commodityService: CommodityService) {}
 
   // 查询商品列表：谁都能看
+  @ApiBearerAuth()
   @UseGuards(new RbacGuard(UserRole.Regular))
   @UseGuards(AuthGuard('jwt'))
   @UsePipes(ValidationPipe)
@@ -26,6 +29,7 @@ export class CommodityController {
   }
 
   // 新建商品：开发&测试&运营以上
+  @ApiBearerAuth()
   @UseGuards(new RbacGuard(UserRole.Developer))
   @UseGuards(AuthGuard('jwt'))
   @UsePipes(ValidationPipe)
@@ -35,6 +39,7 @@ export class CommodityController {
   }
 
   // 修改商品：开发&测试&运营以上
+  @ApiBearerAuth()
   @UseGuards(new RbacGuard(UserRole.Developer))
   @UseGuards(AuthGuard('jwt'))
   @UsePipes(ValidationPipe)
@@ -44,6 +49,7 @@ export class CommodityController {
   }
 
   // 删除商品：管理员以上
+  @ApiBearerAuth()
   @UseGuards(new RbacGuard(UserRole.Admin))
   @UseGuards(AuthGuard('jwt'))
   @UsePipes(ValidationPipe)
