@@ -1,14 +1,18 @@
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { RedisService } from '../../database/redis.js';
 import { encryptPassword } from '../../utils/cryptogram.js';
 import { UserService } from '../user/user.service.js';
 import { AuthService } from './auth.service.js';
+import { TOKEN_TTL_SECONDS } from './constants.js';
 
 describe('AuthService', () => {
   let service: AuthService;
   const findOneForLogin = vi.fn();
   const sign = vi.fn();
+  const setEx = vi.fn();
+  const initRedis = vi.fn();
 
   const salt = 'a1b2c3';
   const row = {
@@ -23,11 +27,13 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    initRedis.mockResolvedValue({ setEx });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: UserService, useValue: { findOneForLogin } },
         { provide: JwtService, useValue: { sign } },
+        { provide: RedisService, useValue: { initRedis } },
       ],
     }).compile();
 
@@ -77,5 +83,13 @@ describe('AuthService', () => {
       role: 3,
     });
     expect(result).toEqual({ code: 200, data: { token: 'a.jwt.token' }, msg: '登录成功' });
+  });
+
+  it('stores the token in Redis, so the next login can push it out', async () => {
+    sign.mockReturnValue('a.jwt.token');
+
+    await service.certificate(row);
+
+    expect(setEx).toHaveBeenCalledWith('1-Kid', TOKEN_TTL_SECONDS, 'a.jwt.token');
   });
 });
