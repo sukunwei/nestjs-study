@@ -5,6 +5,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { CommodityModule } from './logical/commodity/commodity.module.js';
 import { HttpExceptionFilter } from './filter/http-exception/http-exception.filter.js';
 import { TransformInterceptor } from './interceptor/transform/transform.interceptor.js';
 import { LoggerMiddleware } from './middleware/logger/logger.middleware.js';
@@ -29,6 +30,7 @@ import { AuthModule } from './logical/auth/auth.module.js';
     }),
     UserModule,
     AuthModule,
+    CommodityModule,
   ],
   // The controllers live here because they need a provider from each module:
   // UserService from UserModule, AuthService from AuthModule.
