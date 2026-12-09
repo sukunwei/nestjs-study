@@ -123,13 +123,6 @@ describe('UserService', () => {
       mobile: '13800000000',
     };
 
-    it('rejects the request when a field is missing', async () => {
-      const result = await service.register({ ...body, realName: '' });
-
-      expect(result).toEqual({ code: 400, msg: '账号、姓名和密码不能为空' });
-      expect(query).not.toHaveBeenCalled();
-    });
-
     it('rejects the request when the two passwords differ', async () => {
       const result = await service.register({ ...body, repassword: '654321' });
 

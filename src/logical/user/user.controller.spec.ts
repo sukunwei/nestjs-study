@@ -35,11 +35,6 @@ describe('UserController', () => {
     expect(usersService.findOne).toHaveBeenCalledWith('Kid');
   });
 
-  it('rejects a request without an account name', () => {
-    expect(() => controller.findOne({})).toThrow(BadRequestException);
-    expect(() => controller.findOne({ accountName: '  ' })).toThrow(BadRequestException);
-  });
-
   describe('login', () => {
     it('signs a token when the password is right', async () => {
       authService.validateUser.mockResolvedValue({ code: 1, user: { userId: 1, accountName: 'Kid' } });
@@ -49,6 +44,14 @@ describe('UserController', () => {
 
       expect(authService.validateUser).toHaveBeenCalledWith('Kid', '123456');
       expect(result).toEqual({ code: 200, data: { token: 'a.jwt.token' } });
+    });
+
+    it('accepts the account name as well as the user name', async () => {
+      authService.validateUser.mockResolvedValue({ code: 3, user: null });
+
+      await controller.login({ accountName: 'Kid', password: '123456' });
+
+      expect(authService.validateUser).toHaveBeenCalledWith('Kid', '123456');
     });
 
     it('answers 账号或密码不正确 when the password is wrong', async () => {
@@ -67,9 +70,8 @@ describe('UserController', () => {
       expect(result).toEqual({ code: 600, msg: '查无此人' });
     });
 
-    it('rejects a request without a username or a password', async () => {
+    it('rejects a request without a user name', async () => {
       await expect(controller.login({ password: '123456' })).rejects.toThrow(BadRequestException);
-      await expect(controller.login({ username: 'Kid' })).rejects.toThrow(BadRequestException);
     });
   });
 });

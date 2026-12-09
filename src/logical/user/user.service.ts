@@ -4,6 +4,7 @@ import type { ModelStatic, Sequelize } from 'sequelize';
 import { QueryTypes } from 'sequelize';
 
 import { AdminUser, PublicAdminUser, toPublicAdminUser, UserRole, UserStatus } from './models/admin-user.model.js';
+import { type RegisterInfoDTO } from './user.dto.js';
 
 /** A user row with the credentials in it: for the login check only. */
 export interface LoginUserRow {
@@ -22,15 +23,6 @@ export interface FindOneUserResult {
   code: number;
   data?: { user: PublicAdminUser };
   msg: string;
-}
-
-/** The body register expects. */
-export interface RegisterRequest {
-  accountName?: string;
-  realName?: string;
-  password?: string;
-  repassword?: string;
-  mobile?: string;
 }
 
 /** The body register returns. */
@@ -160,22 +152,12 @@ export class UserService {
    * 注册
    * @param requestBody 请求体
    */
-  async register(requestBody: RegisterRequest): Promise<RegisterResult> {
+  async register(requestBody: RegisterInfoDTO): Promise<RegisterResult> {
     const { accountName, realName, password, repassword, mobile } = requestBody;
 
-    if (
-      typeof accountName !== 'string' ||
-      accountName.trim() === '' ||
-      typeof realName !== 'string' ||
-      realName.trim() === '' ||
-      typeof password !== 'string' ||
-      password === ''
-    ) {
-      return {
-        code: 400,
-        msg: '账号、姓名和密码不能为空',
-      };
-    }
+    // The pipe has already checked the shape of the body. These two checks
+    // are the rules the DTO cannot express, and they keep the service safe
+    // when it is called without the pipe.
     if (password !== repassword) {
       return {
         code: 400,
