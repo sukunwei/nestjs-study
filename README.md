@@ -25,6 +25,18 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## The admin console
+
+The backend has an admin console of its own, in [`web/`](./web): React, Zustand,
+Tailwind and TypeScript. It talks to the API this repository serves.
+
+```bash
+$ cd web && yarn install && yarn dev    # http://localhost:5173
+```
+
+See [web/README.md](./web/README.md) for how to run it beside the backend, and
+what it expects from the API.
+
 ## Project setup
 
 ```bash

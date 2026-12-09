@@ -8,6 +8,7 @@ import { UserRole } from '../user/models/admin-user.model.js';
 import {
   CreateCommodityDTO,
   DeleteCommodityDTO,
+  FindOneCommodityDTO,
   QueryCommodityListDTO,
   UpdateCommodityDTO,
 } from './commodity.dto.js';
@@ -26,6 +27,16 @@ export class CommodityController {
   @Post('list')
   async queryCommodityList(@Body() body: QueryCommodityListDTO) {
     return await this.commodityService.queryCommodityList(body);
+  }
+
+  // 查询单个商品：谁都能看
+  @ApiBearerAuth()
+  @UseGuards(new RbacGuard(UserRole.Regular))
+  @UseGuards(AuthGuard('jwt'))
+  @UsePipes(ValidationPipe)
+  @Post('find-one')
+  async findOneCommodity(@Body() body: FindOneCommodityDTO) {
+    return await this.commodityService.findOneCommodity(body);
   }
 
   // 新建商品：开发&测试&运营以上

@@ -1,6 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Post, UseGuards, UsePipes } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { BadRequestException, Body, Controller, Get, Post, UsePipes } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { AuthService } from '../auth/auth.service.js';
 import { ValidationPipe } from '../../pipe/validation.pipe.js';
@@ -51,8 +50,7 @@ export class UserController {
     }
   }
 
-  @ApiBearerAuth() // Swagger 的 JWT 验证
-  @UseGuards(AuthGuard('jwt')) // 使用 'JWT' 进行验证
+  // 注册不需要登录：任何人都可以创建一个普通用户
   @UsePipes(ValidationPipe) // 使用管道验证
   @Post('register')
   async register(@Body() body: RegisterInfoDTO) {
