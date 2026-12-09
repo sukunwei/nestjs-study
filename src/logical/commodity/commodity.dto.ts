@@ -110,3 +110,11 @@ export class DeleteCommodityDTO {
   @Min(1, { message: '商品 ID 不能小于 1' })
   readonly id: number;
 }
+
+/** The body of POST /commodity/find-one. */
+export class FindOneCommodityDTO {
+  @ApiProperty({ description: '商品 ID', example: 1, minimum: 1 })
+  @IsInt({ message: '商品 ID 必须是整数' })
+  @Min(1, { message: '商品 ID 不能小于 1' })
+  readonly id: number;
+}

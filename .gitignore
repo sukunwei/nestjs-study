@@ -1,7 +1,11 @@
 # compiled output
 /dist
-/node_modules
+node_modules
 /build
+
+# the console's own output
+web/dist
+web/coverage
 
 # TypeScript build cache
 *.tsbuildinfo
@@ -57,3 +61,6 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# the browser tool artifacts
+.playwright-mcp/

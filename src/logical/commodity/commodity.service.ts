@@ -6,6 +6,7 @@ import { QueryTypes } from 'sequelize';
 import {
   CreateCommodityDTO,
   DeleteCommodityDTO,
+  FindOneCommodityDTO,
   QueryCommodityListDTO,
   UpdateCommodityDTO,
 } from './commodity.dto.js';
@@ -101,6 +102,47 @@ export class CommodityService {
       data: {
         commodityList: rows.map(toCommodityItem),
         total: Number(countRows[0]?.total ?? 0),
+      },
+      msg: 'Success',
+    };
+  }
+
+  /**
+   * 查询单个商品
+   * @param body 商品 ID
+   */
+  async findOneCommodity(body: FindOneCommodityDTO) {
+    const { id } = body;
+    const findOneSQL = `
+      SELECT
+        id,
+        ccolumn_id AS columnId,
+        commodity_name AS name,
+        commodity_desc AS description,
+        market_price AS marketPrice,
+        sale_money AS saleMoney,
+        c_by AS createBy,
+        DATE_FORMAT(c_time, '%Y-%m-%d %H:%i:%s') AS createTime,
+        u_by AS updateBy,
+        DATE_FORMAT(u_time, '%Y-%m-%d %H:%i:%s') AS updateTime
+      FROM
+        commodity
+      WHERE
+        id = :id
+    `;
+    const rows = await this.sequelize.query<CommodityItem>(findOneSQL, {
+      type: QueryTypes.SELECT,
+      replacements: { id },
+    });
+    const commodity = rows[0];
+    if (!commodity) {
+      throw new NotFoundException(`商品 '${id}' 不存在`);
+    }
+
+    return {
+      code: 200,
+      data: {
+        commodity: toCommodityItem(commodity),
       },
       msg: 'Success',
     };
