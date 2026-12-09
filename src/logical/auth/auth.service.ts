@@ -2,8 +2,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
+import { RedisService } from '../../database/redis.js';
 import { encryptPassword } from '../../utils/cryptogram.js';
 import { type LoginUserRow, UserService } from '../user/user.service.js';
+import { sessionKey, TOKEN_TTL_SECONDS } from './constants.js';
 
 /** What validateUser answers with: 1 = ok, 2 = wrong password, 3 = no such user. */
 export interface ValidateUserResult {
@@ -18,6 +20,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UserService,
     private readonly jwtService: JwtService,
+    private readonly redis: RedisService,
   ) {}
 
   // JWT验证 - Step 2: 校验用户信息
@@ -56,6 +59,10 @@ export class AuthService {
     };
     try {
       const token = this.jwtService.sign(payload);
+      // 将用户信息和 token 存入 redis，并设置失效时间: the next login writes
+      // the same key, so the token before it stops working.
+      const redis = await this.redis.initRedis('auth.certificate');
+      await redis.setEx(sessionKey(user.userId, user.accountName), TOKEN_TTL_SECONDS, token);
       return {
         code: 200,
         data: {

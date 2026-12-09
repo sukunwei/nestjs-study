@@ -18,6 +18,13 @@ export function getDbConfig(config: ConfigService) {
       connectionLimit: Number(config.get<string>('DATABASE_POOL_MAX') ?? 10),
       timezone: config.get<string>('DATABASE_TIMEZONE') ?? '+00:00',
     },
+    redis: {
+      port: Number(config.get<string>('REDIS_PORT') ?? 6379),
+      host: config.get<string>('REDIS_HOST') ?? '127.0.0.1',
+      db: Number(config.get<string>('REDIS_DB') ?? 0),
+      // An empty password means the server has none.
+      password: config.get<string>('REDIS_PASSWORD') || undefined,
+    },
   };
 }
 

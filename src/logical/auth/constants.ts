@@ -13,3 +13,11 @@ export function getJwtSecret(config: ConfigService): string {
   }
   return secret;
 }
+
+/** How long a token lives. */
+export const TOKEN_TTL_SECONDS = 8 * 60 * 60; // 8 hours
+
+/** The key a token is stored under in Redis. */
+export function sessionKey(userId: number, username: string): string {
+  return `${userId}-${username}`;
+}
